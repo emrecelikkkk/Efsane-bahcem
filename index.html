@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Senin İçin Büyülü Gece Bahçesi ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: none;
+            background: linear-gradient(180deg, #040d0a 0%, #071913 48%, #0c261d 85%, #05110d 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #f1f5f9;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .serif-poetic {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Zümrüt ve altın dokunuşlu cam efekti */
+        .botanical-glass {
+            background: rgba(7, 22, 17, 0.66);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.24);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .botanical-pill {
+            background: rgba(10, 31, 24, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(167, 243, 208, 0.14);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .botanical-pill:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            background: rgba(16, 46, 36, 0.78);
+        }
+
+        .botanical-pill.active {
+            background: linear-gradient(135deg, rgba(20, 62, 48, 0.92), rgba(12, 40, 31, 0.95));
+            border-color: rgba(251, 191, 36, 0.65);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.2), inset 0 0 10px rgba(52, 211, 153, 0.15);
+            transform: translateY(-2px);
+            color: #fef3c7;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); opacity: 0.85; }
+            50% { transform: translateY(-5px); opacity: 1; }
+        }
+
+        .animate-hint {
+            animation: gentleFloat 3.4s ease-in-out infinite;
+        }
+
+        @keyframes unlockGlow {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+            70% { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+
+        .note-unlock-pulse {
+            animation: unlockGlow 1.1s ease-out;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Özel ince kaydırma çubuğu (Modal içi) */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.35);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ana Gece Bahçesi Canvas -->
+    <canvas id="gardenCanvas"></canvas>
+
+    <!-- Üst Kontrol Barı -->
+    <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 py-3.5 sm:px-6 pointer-events-none">
+        <div class="pointer-events-auto flex items-center gap-2">
+            <div class="botanical-glass px-3.5 py-1.5 rounded-full text-xs font-medium text-emerald-100/90 flex items-center gap-1.5">
+                <span class="text-amber-300">🌿</span>
+                <span id="bloomCount">0</span>
+                <span class="text-emerald-200/70 hidden xs:inline">çiçek</span>
+            </div>
+
+            <!-- Ses / Arp Tınısı Aç-Kapat -->
+            <button id="soundToggleBtn" title="Bahçe Melodisi" class="botanical-glass hover:bg-emerald-900/50 active:scale-95 transition p-2 rounded-full text-emerald-200/80 hover:text-amber-200">
+                <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+                <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="pointer-events-auto flex items-center gap-2">
+            <!-- Not Kartını Göster / Gizle -->
+            <button id="toggleNoteBtn" class="botanical-glass hover:bg-emerald-900/50 active:scale-95 transition px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 text-amber-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                </svg>
+                <span>Notlar (<span id="noteBadgeIndex">1</span>/<span id="noteBadgeTotal">4</span>)</span>
+            </button>
+
+            <!-- Bahçeyi Temizle -->
+            <button id="clearGardenBtn" title="Bahçeyi Yenile" class="botanical-glass hover:bg-emerald-900/50 active:scale-95 transition p-2 rounded-full text-emerald-200/80 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Zarif Yönlendirme İpucu -->
+    <div id="gardenHint" class="fixed top-16 left-0 right-0 z-10 flex justify-center px-4 pointer-events-none transition-opacity duration-700">
+        <div class="animate-hint px-4 py-1.5 rounded-full bg-emerald-950/55 border border-emerald-400/20 backdrop-blur-md text-xs sm:text-sm text-emerald-100/90 tracking-wide shadow-lg">
+            Bahçeye dokun, yeni çiçekler filizlensin ✨
+        </div>
+    </div>
+
+    <!-- Çoklu Hediye Not Kartı -->
+    <section id="noteCard" class="fixed inset-x-4 bottom-24 sm:bottom-26 z-20 mx-auto max-w-lg botanical-glass rounded-2xl p-4 sm:p-5 transition-all duration-500 opacity-0 translate-y-6 pointer-events-none">
+        <!-- Üst Başlık ve Kontroller -->
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-400/15 border border-amber-300/30 text-[11px] text-amber-200">✨</span>
+                <span id="noteUnlockLabel" class="text-[11px] uppercase tracking-widest text-amber-200/90 font-semibold">
+                    Sana Özel Not • <span id="noteStepText">1 / 4</span>
+                </span>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <button id="openEditModalBtn" title="Notları Düzenle" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-emerald-200/80 hover:text-amber-200 hover:bg-white/10 transition flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    <span>Düzenle</span>
+                </button>
+                <button id="minimizeNoteBtn" title="Kartı Küçült" class="p-1.5 rounded-lg text-emerald-200/70 hover:text-white hover:bg-white/10 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Şiirsel Not Metni -->
+        <div class="min-h-[64px] flex items-center">
+            <p id="noteContentText" class="serif-poetic italic text-xl sm:text-2xl leading-relaxed text-amber-50/95 transition-opacity duration-300">
+                Mevsim kış olsa da senin için hiç solmayacak bir bahçe ektim...
+            </p>
+        </div>
+
+        <!-- Alt Navigasyon (Önceki / Noktalar / Sonraki) -->
+        <div class="mt-3 pt-2.5 border-t border-emerald-400/15 flex items-center justify-between">
+            <button id="prevNoteBtn" class="px-2.5 py-1 rounded-lg text-xs text-emerald-200/85 hover:text-amber-200 hover:bg-white/10 active:scale-95 transition flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                <span>Önceki</span>
+            </button>
+
+            <!-- Sayfa Noktaları -->
+            <div id="noteDots" class="flex items-center gap-1.5"></div>
+
+            <button id="nextNoteBtn" class="px-2.5 py-1 rounded-lg text-xs text-emerald-200/85 hover:text-amber-200 hover:bg-white/10 active:scale-95 transition flex items-center gap-1">
+                <span>Sonraki</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </button>
+        </div>
+    </section>
+
+    <!-- Alt Çiçek Seçici Araç Çubuğu -->
+    <footer class="fixed bottom-4 left-0 right-0 z-20 px-3 flex justify-center pointer-events-none">
+        <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-full p-1.5 rounded-full botanical-glass">
+            <button data-flower="kokina" class="flower-btn botanical-pill active px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5">
+                <span>🍒</span><span>Kokina</span>
+            </button>
+            <button data-flower="glow" class="flower-btn botanical-pill px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5">
+                <span>💠</span><span>Gece Çiçeği</span>
+            </button>
+            <button data-flower="rose" class="flower-btn botanical-pill px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5">
+                <span>🌹</span><span>Kadife Gül</span>
+            </button>
+            <button data-flower="lavender" class="flower-btn botanical-pill px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5">
+                <span>🪻</span><span>Altın Lavanta</span>
+            </button>
+            <button data-flower="mixed" class="flower-btn botanical-pill px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5">
+                <span>💐</span><span>Karışık Bahçe</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Notları Düzenleme Modalı -->
+    <div id="editModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="botanical-glass w-full max-w-md rounded-2xl p-5 sm:p-6 border border-amber-300/30 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="serif-poetic text-2xl font-semibold text-amber-100">Hediye Notlarını Düzenle</h3>
+                    <p class="text-xs text-emerald-200/70 mt-0.5">Çiçekler açtıkça sırayla görünecek mesajları özelleştir</p>
+                </div>
+                <button id="closeModalBtn" class="p-1.5 rounded-lg text-emerald-200/70 hover:text-white hover:bg-white/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Not Listesi -->
+            <div id="notesEditorList" class="space-y-2.5 max-h-60 overflow-y-auto custom-scroll pr-1 my-3"></div>
+
+            <!-- Yeni Not Ekle -->
+            <div class="flex items-center gap-2 mt-3">
+                <input id="newNoteInput" type="text" maxlength="160" placeholder="Yeni bir not ekle..." class="flex-1 rounded-xl bg-emerald-950/80 border border-emerald-400/25 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-emerald-300/40 focus:outline-none focus:border-amber-300/70">
+                <button id="addNoteItemBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-700/70 hover:bg-emerald-600/80 text-emerald-50 border border-emerald-400/30 transition whitespace-nowrap">
+                    + Ekle
+                </button>
+            </div>
+
+            <!-- Kaydet ve Link Oluştur -->
+            <div class="mt-5 pt-3.5 border-t border-emerald-400/15 flex flex-wrap items-center justify-between gap-2">
+                <button id="copyShareLinkBtn" class="px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-300/35 transition flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
+                    <span id="copyLinkText">Özel Linki Kopyala</span>
+                </button>
+
+                <button id="saveAllNotesBtn" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 to-amber-400 text-emerald-950 hover:brightness-110 transition shadow-lg">
+                    Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const canvas = document.getElementById('gardenCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            // Varsayılan Özenle Seçilmiş Hediye Notları
+            let notes = [
+                "Mevsim kış olsa da senin için hiç solmayacak bir bahçe ektim...",
+                "Her dokunuşunda yeni bir çiçek açsın diye; tıpkı hayatıma kattığın güzellikler gibi.",
+                "Klasik bir buket yerine, her baktığında yeniden filizlenen dijital bir kokina bıraktım.",
+                "En güzel çiçekler en beklenmedik anlarda açar. İyi ki varsın ✨"
+            ];
+
+            // URL'den özelleştirilmiş notları yükle (?notlar=...)
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const encodedNotes = params.get('notlar');
+                if (encodedNotes) {
+                    const parsed = JSON.parse(decodeURIComponent(escape(atob(encodedNotes))));
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        notes = parsed.filter(n => typeof n === 'string' && n.trim().length > 0);
+                    }
+                }
+            } catch (_) {}
+
+            let currentNoteIdx = 0;
+            let unlockedUpTo = 0;
+            let isNoteVisible = false;
+            let userManuallyClosedNote = false;
+
+            // Bahçe Durumu
+            let selectedFlower = 'kokina';
+            const flowerVarieties = ['kokina', 'glow', 'rose', 'lavender'];
+            let mixedCounter = 0;
+            let userPlantedCount = 0;
+
+            let stems = [];
+            let particles = [];
+            let fireflies = [];
+            let butterflies = [];
+            let stars = [];
+            let grassBlades = [];
+            let mushrooms = [];
+            let fogLayers = [];
+
+            let isPointerDown = false;
+            let lastSpawnTimestamp = 0;
+
+            // Web Audio API Yumuşak Arp / Rüzgar Çanı Sentezleyici
+            let soundEnabled = false;
+            let audioCtx = null;
+            const pentatonicNotes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66]; // C5 Major Pentatonik
+
+            function playBloomChime() {
+                if (!soundEnabled) return;
+                try {
+                    if (!audioCtx) {
+                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        audioCtx = new AudioContext();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                    const now = audioCtx.currentTime;
+                    const freq = pentatonicNotes[Math.floor(Math.random() * pentatonicNotes.length)];
+
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 1.65);
+                } catch (_) {}
+            }
+
+            // DOM Referansları
+            const bloomCountEl = document.getElementById('bloomCount');
+            const soundToggleBtn = document.getElementById('soundToggleBtn');
+            const soundOffIcon = document.getElementById('soundOffIcon');
+            const soundOnIcon = document.getElementById('soundOnIcon');
+            const toggleNoteBtn = document.getElementById('toggleNoteBtn');
+            const noteBadgeIndex = document.getElementById('noteBadgeIndex');
+            const noteBadgeTotal = document.getElementById('noteBadgeTotal');
+            const clearGardenBtn = document.getElementById('clearGardenBtn');
+            const gardenHint = document.getElementById('gardenHint');
+
+            const noteCard = document.getElementById('noteCard');
+            const noteStepText = document.getElementById('noteStepText');
+            const noteContentText = document.getElementById('noteContentText');
+            const noteDots = document.getElementById('noteDots');
+            const prevNoteBtn = document.getElementById('prevNoteBtn');
+            const nextNoteBtn = document.getElementById('nextNoteBtn');
+            const minimizeNoteBtn = document.getElementById('minimizeNoteBtn');
+
+            const editModal = document.getElementById('editModal');
+            const openEditModalBtn = document.getElementById('openEditModalBtn');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const notesEditorList = document.getElementById('notesEditorList');
+            const newNoteInput = document.getElementById('newNoteInput');
+            const addNoteItemBtn = document.getElementById('addNoteItemBtn');
+            const saveAllNotesBtn = document.getElementById('saveAllNotesBtn');
+            const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
+            const copyLinkText = document.getElementById('copyLinkText');
+
+            const flowerBtns = document.querySelectorAll('.flower-btn');
+
+            // Ses Aç/Kapat
+            soundToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                soundEnabled = !soundEnabled;
+                if (soundEnabled) {
+                    soundOffIcon.classList.add('hidden');
+                    soundOnIcon.classList.remove('hidden');
+                    playBloomChime();
+                } else {
+                    soundOnIcon.classList.add('hidden');
+                    soundOffIcon.classList.remove('hidden');
+                }
+            });
+
+            // Çiçek Seçimi
+            flowerBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    flowerBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedFlower = btn.dataset.flower;
+                });
+            });
+
+            // Not Kartı Yönetimi
+            function renderNoteCard(animateChange = true) {
+                if (notes.length === 0) return;
+                currentNoteIdx = (currentNoteIdx + notes.length) % notes.length;
+
+                noteBadgeIndex.textContent = currentNoteIdx + 1;
+                noteBadgeTotal.textContent = notes.length;
+                noteStepText.textContent = `${currentNoteIdx + 1} / ${notes.length}`;
+
+                if (animateChange) {
+                    noteContentText.style.opacity = '0';
+                    setTimeout(() => {
+                        noteContentText.textContent = notes[currentNoteIdx];
+                        noteContentText.style.opacity = '1';
+                    }, 160);
+                } else {
+                    noteContentText.textContent = notes[currentNoteIdx];
+                }
+
+                // Noktaları oluştur
+                noteDots.innerHTML = '';
+                notes.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.className = `h-1.5 rounded-full transition-all ${
+                        idx === currentNoteIdx
+                            ? 'w-5 bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.7)]'
+                            : 'w-1.5 bg-emerald-300/30 hover:bg-emerald-200/60'
+                    }`;
+                    dot.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentNoteIdx = idx;
+                        renderNoteCard(true);
+                    });
+                    noteDots.appendChild(dot);
+                });
+            }
+
+            function showNoteCard(pulse = false) {
+                isNoteVisible = true;
+                noteCard.classList.remove('opacity-0', 'translate-y-6', 'pointer-events-none');
+                noteCard.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                if (pulse) {
+                    noteCard.classList.remove('note-unlock-pulse');
+                    void noteCard.offsetWidth;
+                    noteCard.classList.add('note-unlock-pulse');
+                }
+            }
+
+            function hideNoteCard() {
+                isNoteVisible = false;
+                noteCard.classList.add('opacity-0', 'translate-y-6', 'pointer-events-none');
+                noteCard.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            }
+
+            toggleNoteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isNoteVisible) {
+                    userManuallyClosedNote = true;
+                    hideNoteCard();
+                } else {
+                    userManuallyClosedNote = false;
+                    showNoteCard(false);
+                }
+            });
+
+            minimizeNoteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userManuallyClosedNote = true;
+                hideNoteCard();
+            });
+
+            prevNoteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentNoteIdx--;
+                renderNoteCard(true);
+            });
+
+            nextNoteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentNoteIdx++;
+                renderNoteCard(true);
+            });
+
+            // Not Düzenleme Modalı
+            let tempNotes = [];
+
+            function renderEditorList() {
+                notesEditorList.innerHTML = '';
+                tempNotes.forEach((txt, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center gap-2 bg-emerald-950/60 border border-emerald-400/20 rounded-xl p-2';
+
+                    const badge = document.createElement('span');
+                    badge.className = 'text-[11px] font-semibold text-amber-300/80 w-5 text-center';
+                    badge.textContent = `${index + 1}.`;
+
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.maxLength = 160;
+                    input.value = txt;
+                    input.className = 'flex-1 bg-transparent text-xs sm:text-sm text-emerald-50 focus:outline-none';
+                    input.addEventListener('input', (e) => {
+                        tempNotes[index] = e.target.value;
+                    });
+
+                    const delBtn = document.createElement('button');
+                    delBtn.title = 'Notu Sil';
+                    delBtn.className = 'p-1 text-emerald-300/50 hover:text-rose-400 transition';
+                    delBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+                    delBtn.addEventListener('click', () => {
+                        if (tempNotes.length > 1) {
+                            tempNotes.splice(index, 1);
+                            renderEditorList();
+                        }
+                    });
+
+                    row.appendChild(badge);
+                    row.appendChild(input);
+                    if (tempNotes.length > 1) row.appendChild(delBtn);
+                    notesEditorList.appendChild(row);
+                });
+            }
+
+            openEditModalBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                tempNotes = [...notes];
+                renderEditorList();
+                editModal.classList.remove('hidden');
+                editModal.classList.add('flex');
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                editModal.classList.add('hidden');
+                editModal.classList.remove('flex');
+            });
+
+            addNoteItemBtn.addEventListener('click', () => {
+                const val = newNoteInput.value.trim();
+                if (val && tempNotes.length < 8) {
+                    tempNotes.push(val);
+                    newNoteInput.value = '';
+                    renderEditorList();
+                    notesEditorList.scrollTop = notesEditorList.scrollHeight;
+                }
+            });
+
+            function syncNotesToUrl() {
+                try {
+                    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(notes))));
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('notlar', encoded);
+                    window.history.replaceState({}, '', url);
+                    return url.toString();
+                } catch (_) {
+                    return window.location.href;
+                }
+            }
+
+            saveAllNotesBtn.addEventListener('click', () => {
+                const cleaned = tempNotes.map(n => n.trim()).filter(n => n.length > 0);
+                if (cleaned.length > 0) {
+                    notes = cleaned;
+                    currentNoteIdx = 0;
+                    renderNoteCard(false);
+                    syncNotesToUrl();
+                }
+                editModal.classList.add('hidden');
+                editModal.classList.remove('flex');
+            });
+
+            copyShareLinkBtn.addEventListener('click', () => {
+                const cleaned = tempNotes.map(n => n.trim()).filter(n => n.length > 0);
+                if (cleaned.length > 0) {
+                    notes = cleaned;
+                    renderNoteCard(false);
+                }
+                const shareUrl = syncNotesToUrl();
+
+                // Güvenli pano kopyalama (execCommand fallback)
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    copyLinkText.textContent = 'Link Kopyalandı ✓';
+                    setTimeout(() => {
+                        copyLinkText.textContent = 'Özel Linki Kopyala';
+                    }, 2200);
+                } catch (_) {}
+                document.body.removeChild(tempInput);
+            });
+
+            // Bahçeyi Yenile / Temizle
+            clearGardenBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                stems = [];
+                particles = [];
+                userPlantedCount = 0;
+                unlockedUpTo = 0;
+                bloomCountEl.textContent = '0';
+                gardenHint.style.opacity = '1';
+                seedInitialWelcomeGarden();
+            });
+
+            // Sahne Elemanlarını Hazırlama (Yıldızlar, Çimenler, Mantarlar, Sis, Kelebekler)
+            function initGardenEnvironment() {
+                stars = [];
+                const starCount = Math.floor((width * height) / 11000);
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * (height * 0.72),
+                        r: Math.random() * 1.5 + 0.4,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: Math.random() * 1.8 + 0.8
+                    });
+                }
+
+                // Ön plan çimen yaprakları
+                grassBlades = [];
+                const bladeCount = Math.floor(width / 5.5);
+                for (let i = 0; i < bladeCount; i++) {
+                    grassBlades.push({
+                        x: (i / bladeCount) * width + (Math.random() - 0.5) * 8,
+                        h: Math.random() * 38 + 22,
+                        lean: (Math.random() - 0.5) * 16,
+                        phase: Math.random() * Math.PI * 2,
+                        shade: Math.random()
+                    });
+                }
+
+                // Çimenlerin arasında minik parlayan mantarlar ve çiy damlaları
+                mushrooms = [];
+                const mushCount = Math.max(4, Math.floor(width / 170));
+                for (let i = 0; i < mushCount; i++) {
+                    mushrooms.push({
+                        x: width * (0.08 + Math.random() * 0.84),
+                        y: height - (Math.random() * 14 + 8),
+                        scale: Math.random() * 0.45 + 0.65,
+                        hue: Math.random() > 0.45 ? 168 : 42, // Zümrüt-turkuaz veya sıcak altın parıltı
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                // Süzülen sis katmanları
+                fogLayers = [
+                    { x: 0, y: height * 0.76, w: width * 1.4, h: 130, speed: 0.18, alpha: 0.08 },
+                    { x: width * 0.3, y: height * 0.84, w: width * 1.5, h: 110, speed: -0.14, alpha: 0.11 }
+                ];
+
+                // Ateş böcekleri
+                if (fireflies.length === 0) {
+                    const ffCount = Math.min(36, Math.floor(width / 20));
+                    for (let i = 0; i < ffCount; i++) {
+                        fireflies.push(createFirefly(true));
+                    }
+                }
+
+                // Parlayan gece kelebekleri (2 adet)
+                if (butterflies.length === 0) {
+                    butterflies = [
+                        createButterfly(width * 0.35, height * 0.45, '#fde68a'),
+                        createButterfly(width * 0.68, height * 0.38, '#a7f3d0')
+                    ];
+                }
+            }
+
+            function createFirefly(randomY = false) {
+                return {
+                    x: Math.random() * width,
+                    y: randomY ? Math.random() * (height * 0.92) : height - 10,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: -(Math.random() * 0.4 + 0.12),
+                    r: Math.random() * 2.1 + 1.1,
+                    phase: Math.random() * Math.PI * 2,
+                    isGold: Math.random() > 0.25
+                };
+            }
+
+            function createButterfly(x, y, color) {
+                return {
+                    x,
+                    y,
+                    targetX: x,
+                    targetY: y,
+                    wingPhase: Math.random() * Math.PI * 2,
+                    color,
+                    timer: 0
+                };
+            }
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                initGardenEnvironment();
+            }
+
+            // Bezier Matematik Yardımcıları
+            function getCubicPoint(t, p0, p1, p2, p3) {
+                const u = 1 - t;
+                const tt = t * t;
+                const uu = u * u;
+                const uuu = uu * u;
+                const ttt = tt * t;
+                return {
+                    x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+                    y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+                };
+            }
+
+            function getCubicTangent(t, p0, p1, p2, p3) {
+                const u = 1 - t;
+                const dx = 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x);
+                const dy = 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y);
+                return Math.atan2(dy, dx);
+            }
+
+            // Yeni Çiçek Ekme
+            function plantFlower(targetX, targetY, overrideType = null, isInitial = false) {
+                const clampedX = Math.max(30, Math.min(width - 30, targetX));
+                const clampedY = Math.max(85, Math.min(height - 105, targetY));
+
+                let type = overrideType || selectedFlower;
+                if (type === 'mixed') {
+                    type = flowerVarieties[mixedCounter % flowerVarieties.length];
+                    mixedCounter++;
+                }
+
+                // Çimen tabanından organik kök başlangıcı
+                const spread = (clampedX - width * 0.5) * 0.32;
+                const startX = width * 0.5 + spread + (Math.random() - 0.5) * 65;
+                const startY = height - 6;
+
+                const curveOffset = (clampedX - startX) * 0.48 + (Math.random() - 0.5) * 90;
+                const p0 = { x: startX, y: startY };
+                const p1 = { x: startX + curveOffset * 0.35, y: startY - (startY - clampedY) * 0.36 };
+                const p2 = { x: clampedX - curveOffset * 0.42, y: clampedY + (startY - clampedY) * 0.34 };
+                const p3 = { x: clampedX, y: clampedY };
+
+                // Yapraklar
+                const leafCount = type === 'lavender' ? 4 : Math.floor(Math.random() * 2) + 3;
+                const leaves = [];
+                for (let i = 0; i < leafCount; i++) {
+                    const tPos = 0.26 + (i / leafCount) * 0.54;
+                    const side = i % 2 === 0 ? 1 : -1;
+                    leaves.push({
+                        t: tPos,
+                        side,
+                        size: (Math.random() * 0.22 + 0.88) * (width < 480 ? 0.86 : 1),
+                        angleOffset: (Math.random() * 0.22 + 0.5) * side
+                    });
+                }
+
+                const scale = (Math.random() * 0.2 + 0.9) * (width < 480 ? 0.86 : 1);
+
+                // Kokina meyveleri
+                const berries = [];
+                if (type === 'kokina') {
+                    const count = Math.floor(Math.random() * 4) + 7;
+                    for (let b = 0; b < count; b++) {
+                        const a = (b / count) * Math.PI * 2 + Math.random() * 0.35;
+                        const rDist = b === 0 ? 0 : Math.random() * 12 + 5;
+                        berries.push({
+                            ox: Math.cos(a) * rDist,
+                            oy: Math.sin(a) * rDist - 4,
+                            r: Math.random() * 2 + 5.2
+                        });
+                    }
+                }
+
+                const rosePalettes = [
+                    { outer: '#7f1d1d', mid: '#be123c', inner: '#fda4af', glow: 'rgba(244, 63, 94, 0.4)' },
+                    { outer: '#831843', mid: '#db2777', inner: '#fbcfe8', glow: 'rgba(236, 72, 153, 0.38)' },
+                    { outer: '#581c87', mid: '#9333ea', inner: '#f3e8ff', glow: 'rgba(168, 85, 247, 0.35)' }
+                ];
+
+                stems.push({
+                    type,
+                    p0, p1, p2, p3,
+                    progress: 0,
+                    bloomProgress: 0,
+                    growSpeed: 0.024 + Math.random() * 0.007,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swayAmp: Math.random() * 7 + 5,
+                    leaves,
+                    scale,
+                    berries,
+                    rosePalette: rosePalettes[Math.floor(Math.random() * rosePalettes.length)],
+                    burstDone: false
+                });
+
+                if (stems.length > 45) {
+                    stems.shift();
+                }
+
+                bloomCountEl.textContent = stems.length;
+                spawnParticles(clampedX, clampedY, type, 12);
+
+                if (!isInitial) {
+                    userPlantedCount++;
+                    playBloomChime();
+
+                    if (userPlantedCount === 2) {
+                        gardenHint.style.opacity = '0';
+                    }
+
+                    // Her 3 yeni çiçekte bir sonraki hediye notunun kilidini aç ve göster
+                    const milestoneStep = Math.floor(userPlantedCount / 3);
+                    if (milestoneStep > unlockedUpTo && milestoneStep < notes.length) {
+                        unlockedUpTo = milestoneStep;
+                        currentNoteIdx = milestoneStep;
+                        renderNoteCard(true);
+                        userManuallyClosedNote = false;
+                        showNoteCard(true);
+                    }
+                }
+            }
+
+            // Başlangıçta bahçeyi karşılayan 3 çiçek
+            function seedInitialWelcomeGarden() {
+                const cx = width * 0.5;
+                const cy = height * 0.48;
+                setTimeout(() => plantFlower(cx - (width < 480 ? 55 : 85), cy + 25, 'kokina', true), 150);
+                setTimeout(() => plantFlower(cx, cy - 25, 'glow', true), 420);
+                setTimeout(() => plantFlower(cx + (width < 480 ? 55 : 85), cy + 18, 'kokina', true), 680);
+
+                // İlk çiçekler açtıktan hemen sonra ilk not kartını zarifçe göster
+                setTimeout(() => {
+                    if (!userManuallyClosedNote) {
+                        showNoteCard(false);
+                    }
+                }, 1950);
+            }
+
+            // Işık Parçacıkları
+            function spawnParticles(x, y, type, count = 16) {
+                let colors = ['#fde047', '#fef08a', '#ffffff'];
+                if (type === 'kokina') colors = ['#ef4444', '#fca5a5', '#fde047'];
+                else if (type === 'glow') colors = ['#2dd4bf', '#a5f3fc', '#fde047'];
+                else if (type === 'rose') colors = ['#fb7185', '#fbcfe8', '#fde047'];
+                else if (type === 'lavender') colors = ['#c084fc', '#e9d5ff', '#fde047'];
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 2.2 + 0.5;
+                    particles.push({
+                        x, y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 0.5,
+                        r: Math.random() * 2.5 + 1.1,
+                        life: 1,
+                        decay: Math.random() * 0.018 + 0.011,
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            // Arka Plan: Ay Işığı, Uzak Tepeler ve Ferforje Bahçe Kemeri Silüeti
+            function drawScenicBackdrop(time) {
+                // 1. Parlayan Hilal Ay ve Atmosfer Halesi
+                const moonX = width * 0.8;
+                const moonY = height * 0.16;
+                const moonR = width < 480 ? 22 : 30;
+
+                const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 5.5);
+                halo.addColorStop(0, 'rgba(254, 249, 195, 0.22)');
+                halo.addColorStop(0.45, 'rgba(167, 243, 208, 0.07)');
+                halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR * 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Hilal çizimi
+                ctx.save();
+                ctx.shadowColor = 'rgba(254, 240, 138, 0.75)';
+                ctx.shadowBlur = 22;
+                ctx.fillStyle = '#fef9c3';
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Hilal gölgesi
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#061510';
+                ctx.beginPath();
+                ctx.arc(moonX - moonR * 0.36, moonY - moonR * 0.22, moonR * 0.88, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 2. Uzak Bahçe Tepeleri ve Ferforje Kemer Silüeti
+                const horizonY = height * 0.84;
+
+                // Uzak tepe katmanı
+                ctx.fillStyle = '#04120d';
+                ctx.beginPath();
+                ctx.moveTo(0, height);
+                ctx.lineTo(0, horizonY);
+                ctx.quadraticCurveTo(width * 0.28, horizonY - 45, width * 0.55, horizonY - 12);
+                ctx.quadraticCurveTo(width * 0.82, horizonY + 18, width, horizonY - 30);
+                ctx.lineTo(width, height);
+                ctx.closePath();
+                ctx.fill();
+
+                // Uzak bahçe kemeri (zarif ferforje silüet)
+                const archCenterX = width * 0.24;
+                const archBaseY = horizonY - 10;
+                const archW = width < 480 ? 54 : 76;
+                const archH = width < 480 ? 85 : 115;
+
+                ctx.save();
+                ctx.strokeStyle = 'rgba(16, 46, 36, 0.55)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(archCenterX - archW * 0.5, archBaseY);
+                ctx.lineTo(archCenterX - archW * 0.5, archBaseY - archH * 0.6);
+                ctx.arc(archCenterX, archBaseY - archH * 0.6, archW * 0.5, Math.PI, 0, false);
+                ctx.lineTo(archCenterX + archW * 0.5, archBaseY);
+                ctx.stroke();
+
+                // Kemer üzerinde minik sarmaşık parıltısı
+                ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+                ctx.beginPath();
+                ctx.arc(archCenterX - archW * 0.35, archBaseY - archH * 0.85, 2, 0, Math.PI * 2);
+                ctx.arc(archCenterX + archW * 0.4, archBaseY - archH * 0.72, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 3. Yavaşça Süzülen Gece Sisi Katmanları
+                fogLayers.forEach(fog => {
+                    fog.x += fog.speed;
+                    if (fog.x > width * 0.4) fog.x = -width * 0.4;
+                    if (fog.x < -width * 0.4) fog.x = width * 0.4;
+
+                    const fogGrad = ctx.createRadialGradient(
+                        fog.x + width * 0.5, fog.y, 10,
+                        fog.x + width * 0.5, fog.y, fog.w * 0.5
+                    );
+                    fogGrad.addColorStop(0, `rgba(110, 231, 183, ${fog.alpha})`);
+                    fogGrad.addColorStop(1, 'rgba(6, 20, 15, 0)');
+                    ctx.fillStyle = fogGrad;
+                    ctx.fillRect(0, fog.y - fog.h, width, fog.h * 2);
+                });
+            }
+
+            // Ön Plan: Çimenler, Yosun Zemini ve Parlayan Minik Mantarlar
+            function drawForegroundGarden(time) {
+                // Yumuşak yosun/toprak tabanı
+                const groundGrad = ctx.createLinearGradient(0, height - 42, 0, height);
+                groundGrad.addColorStop(0, 'rgba(4, 18, 13, 0)');
+                groundGrad.addColorStop(0.45, 'rgba(3, 14, 10, 0.85)');
+                groundGrad.addColorStop(1, '#020a07');
+                ctx.fillStyle = groundGrad;
+                ctx.fillRect(0, height - 42, width, 42);
+
+                // Minik biyolüminesans mantarlar
+                mushrooms.forEach(m => {
+                    const pulse = 0.7 + 0.3 * Math.sin(time * 2.2 + m.phase);
+                    ctx.save();
+                    ctx.translate(m.x, m.y);
+                    ctx.scale(m.scale, m.scale);
+
+                    // Sap
+                    ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+                    ctx.fillRect(-1.5, -9, 3, 9);
+
+                    // Parlayan şapka
+                    ctx.shadowColor = `hsla(${m.hue}, 90%, 65%, ${pulse})`;
+                    ctx.shadowBlur = 12;
+                    ctx.fillStyle = `hsla(${m.hue}, 88%, 68%, ${0.85 * pulse})`;
+                    ctx.beginPath();
+                    ctx.arc(0, -9, 6.5, Math.PI, 0, false);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // Rüzgarda dalgalanan çimen yaprakları
+                grassBlades.forEach(b => {
+                    const sway = Math.sin(time * 1.6 + b.phase) * 5;
+                    ctx.beginPath();
+                    ctx.moveTo(b.x, height);
+                    ctx.quadraticCurveTo(
+                        b.x + b.lean * 0.5 + sway * 0.4,
+                        height - b.h * 0.55,
+                        b.x + b.lean + sway,
+                        height - b.h
+                    );
+                    ctx.strokeStyle = b.shade > 0.5
+                        ? 'rgba(16, 86, 62, 0.75)'
+                        : 'rgba(10, 58, 42, 0.85)';
+                    ctx.lineWidth = 1.6;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                });
+            }
+
+            // Yaprak Çizimi
+            function drawLeaf(x, y, angle, size, type, growRatio) {
+                if (growRatio <= 0) return;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.scale(size * growRatio, size * growRatio);
+
+                if (type === 'kokina') {
+                    const g = ctx.createLinearGradient(0, 0, 35, 0);
+                    g.addColorStop(0, '#022c22');
+                    g.addColorStop(0.55, '#065f46');
+                    g.addColorStop(1, '#10b981');
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(16, -12, 36, 0);
+                    ctx.quadraticCurveTo(16, 12, 0, 0);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(2, 0);
+                    ctx.lineTo(31, 0);
+                    ctx.strokeStyle = 'rgba(167, 243, 208, 0.42)';
+                    ctx.lineWidth = 0.9;
+                    ctx.stroke();
+                } else if (type === 'glow') {
+                    const g = ctx.createLinearGradient(0, 0, 38, 0);
+                    g.addColorStop(0, '#0f766e');
+                    g.addColorStop(0.65, '#14b8a6');
+                    g.addColorStop(1, '#5eead4');
+
+                    ctx.shadowColor = 'rgba(45, 212, 191, 0.4)';
+                    ctx.shadowBlur = 9;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(12, -13, 28, -9, 38, 0);
+                    ctx.bezierCurveTo(28, 9, 12, 13, 0, 0);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                } else {
+                    const g = ctx.createLinearGradient(0, 0, 34, 0);
+                    g.addColorStop(0, '#064e3b');
+                    g.addColorStop(0.6, '#15803d');
+                    g.addColorStop(1, '#4ade80');
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(10, -13, 25, -10, 34, 0);
+                    ctx.bezierCurveTo(25, 10, 10, 13, 0, 0);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // Çiçek Başları Çizimi
+            function drawFlowerHead(x, y, angle, stem) {
+                const b = stem.bloomProgress;
+                if (b <= 0.01) return;
+
+                const c1 = 1.70158;
+                const c3 = c1 + 1;
+                const easeBloom = 1 + c3 * Math.pow(b - 1, 3) + c1 * Math.pow(b - 1, 2);
+                const s = stem.scale * Math.max(0, easeBloom);
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle + Math.PI * 0.5);
+                ctx.scale(s, s);
+
+                if (stem.type === 'kokina') {
+                    // Sivri zümrüt yaprak tacı
+                    const angles = [-1.1, -0.55, 0, 0.55, 1.1, 2.3, -2.3];
+                    angles.forEach((la, idx) => {
+                        ctx.save();
+                        ctx.rotate(la);
+                        const len = idx % 2 === 0 ? 29 : 23;
+                        const g = ctx.createLinearGradient(0, 0, 0, -len);
+                        g.addColorStop(0, '#022c22');
+                        g.addColorStop(0.5, '#065f46');
+                        g.addColorStop(1, '#10b981');
+
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.quadraticCurveTo(-9, -len * 0.5, 0, -len);
+                        ctx.quadraticCurveTo(9, -len * 0.5, 0, 0);
+                        ctx.fillStyle = g;
+                        ctx.fill();
+                        ctx.restore();
+                    });
+
+                    // Kırmızı kokina meyveleri
+                    ctx.shadowColor = 'rgba(239, 68, 68, 0.65)';
+                    ctx.shadowBlur = 18;
+                    stem.berries.forEach(berry => {
+                        const bg = ctx.createRadialGradient(
+                            berry.ox - berry.r * 0.3,
+                            berry.oy - berry.r * 0.3,
+                            berry.r * 0.1,
+                            berry.ox,
+                            berry.oy,
+                            berry.r
+                        );
+                        bg.addColorStop(0, '#fecaca');
+                        bg.addColorStop(0.32, '#ef4444');
+                        bg.addColorStop(0.82, '#b91c1c');
+                        bg.addColorStop(1, '#7f1d1d');
+
+                        ctx.beginPath();
+                        ctx.arc(berry.ox, berry.oy, berry.r, 0, Math.PI * 2);
+                        ctx.fillStyle = bg;
+                        ctx.fill();
+
+                        ctx.shadowBlur = 0;
+                        ctx.beginPath();
+                        ctx.arc(berry.ox - berry.r * 0.32, berry.oy - berry.r * 0.32, berry.r * 0.24, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+                        ctx.fill();
+                    });
+
+                } else if (stem.type === 'glow') {
+                    ctx.shadowColor = 'rgba(94, 234, 212, 0.85)';
+                    ctx.shadowBlur = 24;
+
+                    const petals = [
+                        { rot: -0.62, w: 15, h: 36, opacity: 0.78 },
+                        { rot: 0.62, w: 15, h: 36, opacity: 0.78 },
+                        { rot: -0.32, w: 17, h: 42, opacity: 0.92 },
+                        { rot: 0.32, w: 17, h: 42, opacity: 0.92 },
+                        { rot: 0, w: 19, h: 46, opacity: 1 }
+                    ];
+
+                    petals.forEach(p => {
+                        ctx.save();
+                        ctx.rotate(p.rot);
+                        ctx.globalAlpha = p.opacity;
+                        const pg = ctx.createLinearGradient(0, 4, 0, -p.h);
+                        pg.addColorStop(0, '#0d9488');
+                        pg.addColorStop(0.45, '#5eead4');
+                        pg.addColorStop(0.85, '#ecfeff');
+                        pg.addColorStop(1, '#ffffff');
+
+                        ctx.beginPath();
+                        ctx.moveTo(0, 4);
+                        ctx.bezierCurveTo(-p.w, -p.h * 0.35, -p.w * 0.8, -p.h * 0.85, 0, -p.h);
+                        ctx.bezierCurveTo(p.w * 0.8, -p.h * 0.85, p.w, -p.h * 0.35, 0, 4);
+                        ctx.fillStyle = pg;
+                        ctx.fill();
+                        ctx.restore();
+                    });
+
+                    ctx.shadowColor = '#facc15';
+                    ctx.shadowBlur = 16;
+                    const cg = ctx.createRadialGradient(0, -6, 1, 0, -6, 9);
+                    cg.addColorStop(0, '#ffffff');
+                    cg.addColorStop(0.5, '#fde047');
+                    cg.addColorStop(1, 'rgba(250, 204, 21, 0)');
+                    ctx.beginPath();
+                    ctx.arc(0, -6, 9, 0, Math.PI * 2);
+                    ctx.fillStyle = cg;
+                    ctx.fill();
+
+                } else if (stem.type === 'rose') {
+                    const pal = stem.rosePalette;
+                    ctx.shadowColor = pal.glow;
+                    ctx.shadowBlur = 20;
+
+                    for (let layer = 0; layer < 3; layer++) {
+                        const count = 6 - layer;
+                        const radius = 24 - layer * 5.5;
+                        for (let i = 0; i < count; i++) {
+                            const a = (i / count) * Math.PI * 2 + layer * 0.5;
+                            ctx.save();
+                            ctx.translate(Math.cos(a) * (layer * 2), Math.sin(a) * (layer * 2) - 8);
+                            ctx.rotate(a);
+
+                            const rg = ctx.createRadialGradient(0, 0, 2, 0, 0, radius);
+                            rg.addColorStop(0, pal.outer);
+                            rg.addColorStop(0.65, pal.mid);
+                            rg.addColorStop(1, pal.inner);
+
+                            ctx.beginPath();
+                            ctx.arc(radius * 0.45, 0, radius * 0.65, 0, Math.PI * 2);
+                            ctx.fillStyle = rg;
+                            ctx.fill();
+                            ctx.restore();
+                        }
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(0, -8, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = pal.outer;
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(-1.5, -9.5, 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = pal.inner;
+                    ctx.fill();
+
+                } else if (stem.type === 'lavender') {
+                    ctx.shadowColor = 'rgba(192, 132, 252, 0.65)';
+                    ctx.shadowBlur = 16;
+
+                    const tiers = 7;
+                    for (let i = 0; i < tiers; i++) {
+                        const ty = -i * 7.5;
+                        const spread = (1 - i / (tiers + 2)) * 11;
+
+                        [-1, 1].forEach(side => {
+                            const bx = side * spread;
+                            const lg = ctx.createRadialGradient(bx, ty, 1, bx, ty, 7.5);
+                            lg.addColorStop(0, '#f3e8ff');
+                            lg.addColorStop(0.5, '#c084fc');
+                            lg.addColorStop(1, '#7e22ce');
+
+                            ctx.beginPath();
+                            ctx.ellipse(bx, ty, 6.5, 4.5, side * 0.35, 0, Math.PI * 2);
+                            ctx.fillStyle = lg;
+                            ctx.fill();
+                        });
+
+                        if (i % 2 === 0) {
+                            ctx.beginPath();
+                            ctx.arc(0, ty - 2, 2.2, 0, Math.PI * 2);
+                            ctx.fillStyle = '#fde047';
+                            ctx.fill();
+                        }
+                    }
+                }
+                ctx.restore();
+            }
+
+            // Parlayan Gece Kelebekleri Çizimi
+            function updateAndDrawButterflies(time) {
+                butterflies.forEach(bf => {
+                    bf.timer -= 0.016;
+                    if (bf.timer <= 0) {
+                        bf.timer = Math.random() * 4 + 3;
+                        if (stems.length > 0 && Math.random() > 0.3) {
+                            const targetStem = stems[Math.floor(Math.random() * stems.length)];
+                            bf.targetX = targetStem.p3.x + (Math.random() - 0.5) * 60;
+                            bf.targetY = targetStem.p3.y - 25 + (Math.random() - 0.5) * 40;
+                        } else {
+                            bf.targetX = width * (0.2 + Math.random() * 0.6);
+                            bf.targetY = height * (0.25 + Math.random() * 0.45);
+                        }
+                    }
+
+                    bf.x += (bf.targetX - bf.x) * 0.012 + Math.sin(time * 2 + bf.wingPhase) * 0.45;
+                    bf.y += (bf.targetY - bf.y) * 0.012 + Math.cos(time * 2.4 + bf.wingPhase) * 0.4;
+
+                    const flap = Math.abs(Math.sin(time * 9 + bf.wingPhase));
+
+                    ctx.save();
+                    ctx.translate(bf.x, bf.y);
+                    ctx.shadowColor = bf.color;
+                    ctx.shadowBlur = 12;
+                    ctx.fillStyle = bf.color;
+                    ctx.globalAlpha = 0.78;
+
+                    // Sol ve sağ narin kanatlar
+                    [-1, 1].forEach(side => {
+                        ctx.save();
+                        ctx.scale(side * (0.3 + flap * 0.7), 1);
+                        ctx.beginPath();
+                        ctx.ellipse(5, -2, 6, 3.5, -0.35, 0, Math.PI * 2);
+                        ctx.ellipse(4, 2.5, 4.5, 2.5, 0.35, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+
+                    ctx.restore();
+                });
+            }
+
+            // Ana Animasyon Döngüsü (60fps)
+            function animate(timestamp) {
+                const time = timestamp * 0.001;
+                ctx.clearRect(0, 0, width, height);
+
+                // 1. Yıldızlar
+                stars.forEach(st => {
+                    const alpha = 0.16 + (Math.sin(time * st.speed + st.phase) + 1) * 0.25;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 2. Ay Işığı, Tepeler, Kemer ve Sis
+                drawScenicBackdrop(time);
+
+                // 3. Çiçek Dalları ve Başları
+                stems.forEach(stem => {
+                    if (stem.progress < 1) {
+                        stem.progress = Math.min(1, stem.progress + stem.growSpeed);
+                    } else if (stem.bloomProgress < 1) {
+                        stem.bloomProgress = Math.min(1, stem.bloomProgress + 0.032);
+                        if (!stem.burstDone && stem.bloomProgress > 0.35) {
+                            stem.burstDone = true;
+                            spawnParticles(stem.p3.x, stem.p3.y, stem.type, 14);
+                        }
+                    }
+
+                    const sway = Math.sin(time * 1.45 + stem.swayPhase) * stem.swayAmp * stem.progress;
+                    const p0 = stem.p0;
+                    const p1 = { x: stem.p1.x + sway * 0.3, y: stem.p1.y };
+                    const p2 = { x: stem.p2.x + sway * 0.7, y: stem.p2.y };
+                    const p3 = { x: stem.p3.x + sway, y: stem.p3.y };
+
+                    const steps = 36;
+                    const maxStep = Math.floor(steps * stem.progress);
+
+                    if (maxStep > 0) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(p0.x, p0.y);
+                        for (let i = 1; i <= maxStep; i++) {
+                            const t = i / steps;
+                            const pt = getCubicPoint(t, p0, p1, p2, p3);
+                            ctx.lineTo(pt.x, pt.y);
+                        }
+
+                        const stemGrad = ctx.createLinearGradient(p0.x, p0.y, p3.x, p3.y);
+                        if (stem.type === 'glow') {
+                            stemGrad.addColorStop(0, 'rgba(13, 148, 136, 0.3)');
+                            stemGrad.addColorStop(0.5, '#0f766e');
+                            stemGrad.addColorStop(1, '#2dd4bf');
+                        } else {
+                            stemGrad.addColorStop(0, 'rgba(6, 78, 59, 0.35)');
+                            stemGrad.addColorStop(0.5, '#15803d');
+                            stemGrad.addColorStop(1, '#22c55e');
+                        }
+
+                        ctx.strokeStyle = stemGrad;
+                        ctx.lineWidth = width < 480 ? 3.2 : 3.8;
+                        ctx.lineCap = 'round';
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    stem.leaves.forEach(leaf => {
+                        if (stem.progress >= leaf.t) {
+                            const leafGrow = Math.min(1, (stem.progress - leaf.t) * 4.5);
+                            const pos = getCubicPoint(leaf.t, p0, p1, p2, p3);
+                            const tangent = getCubicTangent(leaf.t, p0, p1, p2, p3);
+                            drawLeaf(pos.x, pos.y, tangent + leaf.angleOffset, leaf.size, stem.type, leafGrow);
+                        }
+                    });
+
+                    if (stem.progress >= 0.96) {
+                        const tipPos = getCubicPoint(stem.progress, p0, p1, p2, p3);
+                        const tipAngle = getCubicTangent(stem.progress, p0, p1, p2, p3);
+                        drawFlowerHead(tipPos.x, tipPos.y, tipAngle, stem);
+                    }
+                });
+
+                // 4. Ön Plan Bahçe Zemini (Çimenler ve Parlayan Mantarlar)
+                drawForegroundGarden(time);
+
+                // 5. Gece Kelebekleri
+                updateAndDrawButterflies(time);
+
+                // 6. Ateş Böcekleri
+                fireflies.forEach((ff, idx) => {
+                    ff.x += ff.vx + Math.sin(time + ff.phase) * 0.25;
+                    ff.y += ff.vy;
+
+                    if (ff.y < -15) {
+                        fireflies[idx] = createFirefly(false);
+                    }
+
+                    const glowAlpha = 0.3 + 0.55 * ((Math.sin(time * 2.4 + ff.phase) + 1) * 0.5);
+                    const color = ff.isGold ? `rgba(253, 224, 71, ${glowAlpha})` : `rgba(110, 231, 183, ${glowAlpha})`;
+
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 11;
+                    ctx.beginPath();
+                    ctx.arc(ff.x, ff.y, ff.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // 7. Dokunma Kıvılcımları
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy -= 0.015;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            // Dokunma ve Fare Olayları
+            function onPointerStart(e) {
+                if (e.target !== canvas) return;
+                isPointerDown = true;
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                plantFlower(cx, cy);
+                lastSpawnTimestamp = performance.now();
+            }
+
+            function onPointerMove(e) {
+                if (!isPointerDown) return;
+                const now = performance.now();
+                if (now - lastSpawnTimestamp < 150) return;
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                plantFlower(cx, cy);
+                lastSpawnTimestamp = now;
+            }
+
+            function onPointerEnd() {
+                isPointerDown = false;
+            }
+
+            canvas.addEventListener('mousedown', onPointerStart);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerEnd);
+
+            canvas.addEventListener('touchstart', onPointerStart, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            window.addEventListener('touchend', onPointerEnd);
+
+            window.addEventListener('resize', resizeCanvas);
+
+            // Başlat
+            resizeCanvas();
+            renderNoteCard(false);
+            seedInitialWelcomeGarden();
+            requestAnimationFrame(animate);
+        })();
+    </script>
+</body>
+</html>
